@@ -1,0 +1,40 @@
+:root {color-scheme:light;--forest:#163e33;--paper:#faf7ef;--ink:#243f34;--line:#c7cdbb;font-family:system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+* {box-sizing:border-box}
+body,figure,h1,h2,h3,p {margin:0}
+.wrap {width:min(74rem,90%);margin-inline:auto}
+header,.portal-section {background:var(--forest);color:#fff9e9}
+.mast,footer,.portal-inner,figcaption {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.mast {padding:1rem 0;align-items:flex-start}
+a {color:inherit}
+a:focus-visible {outline:3px solid #d38b43;outline-offset:5px}
+.wordmark,h1,h2,h3 {font-family:Georgia,serif}
+.wordmark {font-size:2rem;font-weight:bold;text-decoration:none}
+.tagline {font:italic 1rem Georgia,serif;margin-top:.35rem}
+.portal,.button {display:inline-flex;align-items:center;justify-content:center;padding:.78rem 1rem;min-height:44px;border:1px solid #a6bcb0;border-radius:8px;text-decoration:none;font-weight:600;font-size:.94rem}
+.portal {white-space:nowrap}
+.portal:hover {background:#315447}
+.hero,.features {display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem);align-items:center}
+.hero {padding-block:clamp(3rem,7vw,7rem)}
+h1,h2,h3 {font-weight:500;line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+h1 {font-size:clamp(3rem,6.4vw,6.2rem);max-width:13ch}
+.intro,article p,.portal-inner p {line-height:1.65;max-width:52ch;font-size:1.07rem;margin-top:1.25rem}
+.button {background:var(--forest);color:white;border-color:var(--forest);margin-top:1.5rem}
+.button:hover {background:#2d5544}
+img {display:block;width:100%;height:auto;border-radius:14px}
+figcaption {font-size:.82rem;margin-top:.6rem;color:#435b50}
+figcaption span {font-style:italic}
+.businesses {background:#eaf0e4;padding-block:clamp(3rem,6vw,6rem)}
+h2 {font-size:clamp(2.25rem,4vw,4rem)}
+.features {margin-top:2.25rem}
+h3 {font-size:clamp(1.7rem,2.4vw,2.5rem)}
+article {padding:1.5rem 0;border-top:1px solid #a8b5a4}
+article p {margin-top:.65rem}
+.portal-inner {padding-block:clamp(2.5rem,5vw,5rem)}
+footer {padding-block:1.25rem}
+@media(max-width:760px){
+  .hero,.features {grid-template-columns:minmax(0,1fr);gap:2rem}
+  .portal-inner {align-items:flex-start;flex-direction:column}
+  .mast {gap:.5rem}
+  .tagline {max-width:22ch;line-height:1.25}
+  .portal {font-size:.85rem;padding:.6rem .8rem}
+}
