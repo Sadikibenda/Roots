@@ -65,7 +65,10 @@ async function start() {
       el("password").value = "";
       const result = await db.from("sample_contributions").select("posted_on,cents").gte("posted_on","2026-12-01").lt("posted_on","2027-01-01").order("posted_on");
       if (result.error) throw result.error;
-      statement(data.user.email,result.data);
+      const investorName =
+        data.user.user_metadata?.full_name || data.user.email;
+
+      statement(`Welcome, ${investorName}`, result.data);
       el("login").hidden = true;
       el("logout").hidden = false;
       el("status").textContent = result.data.length ? "" : "No December sample contributions for this account.";
