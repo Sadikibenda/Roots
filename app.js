@@ -52,30 +52,102 @@ async function start() {
   }
   if (!url || !publishableKey) throw Error("Complete both settings in config.js.");
   const {createClient} = await import("https://esm.sh/@supabase/supabase-js@2.49.4");
-  const db = createClient(url,publishableKey,{auth:{persistSession:false}});
-  el("login").hidden = false;
+   const db = createClient(url, publishableKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true
+    }
+  });
+
+  // Load the investor's statement
+  async function loadDashboard(user) {
+    el("status").textContent = "Loading statement...";
+
+    const { data, error } = await db
+      .from("sample_contributions")
+      .select("posted_on, cents")
+      .eq("investor_id", user.id)
+      .gte("posted_on", "2026-12-01")
+      .lt("posted_on", "2027-01-01")
+      .order("posted_on");
+
+    if (error) throw error;
+
+    const investorName =
+      user.user_metadata?.full_name || user.email;
+
+    statement(`Welcome, ${investorName}`, data);
+
+    el("login").hidden = true;
+    el("account").hidden = false;
+    el("logout").hidden = false;
+
+    el("status").textContent = "";
+  }
+
+  // Handle manual login
   el("auth").onsubmit = async event => {
     event.preventDefault();
+
     const button = event.target.querySelector("button");
     button.disabled = true;
-    try {
-      el("status").textContent = "Opening statement…";
-      const {data,error} = await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});
-      if (error) throw error;
-      el("password").value = "";
-      const result = await db.from("sample_contributions").select("posted_on,cents").gte("posted_on","2026-12-01").lt("posted_on","2027-01-01").order("posted_on");
-      if (result.error) throw result.error;
-      const investorName =
-        data.user.user_metadata?.full_name || data.user.email;
 
-      statement(`Welcome, ${investorName}`, result.data);
-      el("login").hidden = true;
-      el("logout").hidden = false;
-      el("status").textContent = result.data.length ? "" : "No December sample contributions for this account.";
-    } catch (err) {
-      el("status").textContent = err.message;
-    } finally { button.disabled = false; }
+    try {
+      const { data, error } =
+        await db.auth.signInWithPassword({
+          email: el("email").value.trim(),
+          password: el("password").value
+        });
+
+      if (error) throw error;
+
+      el("password").value = "";
+
+      await loadDashboard(data.user);
+
+    } catch (error) {
+      el("status").textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
   };
-  el("logout").onclick = () => location.reload();
+
+  // Handle sign out
+  el("logout").onclick = async () => {
+    const { error } = await db.auth.signOut({
+      scope: "local"
+    });
+
+    if (error) {
+      el("status").textContent = error.message;
+      return;
+    }
+
+    location.reload();
+  };
+
+  // Restore login when the page refreshes
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    el("login").hidden = false;
+    throw error;
+  }
+
+  if (data.session) {
+    try {
+      await loadDashboard(data.session.user);
+    } catch (error) {
+      el("login").hidden = false;
+      el("logout").hidden = false;
+      el("account").hidden = false;
+      throw error;
+    }
+  } else {
+    el("login").hidden = false;
+  }
 }
-start().catch(err => {el("status").textContent = err.message;});
+
+start().catch(error => {
+  el("status").textContent = error.message;
+});
