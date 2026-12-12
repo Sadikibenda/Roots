@@ -81,6 +81,7 @@ async function start() {
     el("login").hidden = true;
     el("account").hidden = false;
     el("logout").hidden = false;
+    el("admin-link").hidden = user.app_metadata?.roots_role !== "admin";
 
     el("status").textContent = "";
   }

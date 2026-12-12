@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roots | Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="roots-home" href="index.html">Roots</a>
+    <div class="portal-label">Admin Portal</div>
+    <span>Invest back home. Create opportunity.</span>
+  </header>
+
+  <main>
+    <h1>Admin dashboard</h1>
+    <p><a href="dashboard.html">← Investor statement</a></p>
+    <p id="admin-status" role="status">Investor data has not loaded.</p>
+
+    <section id="admin-content" hidden>
+      <h2>Overview</h2>
+      <div class="cards">
+        <article>
+          Registered investors
+          <strong id="investor-count"></strong>
+        </article>
+        <article>
+          Total contributions
+          <strong id="total-contributions"></strong>
+        </article>
+        <article>
+        January 2027 payout owed
+        <strong id="january-payout"></strong>
+        <small>2% of each investor’s opening balance</small>
+        </article>
+      </div>
+
+      <h2>Investors</h2>
+      <label for="investor-search">Search by name</label>
+      <input id="investor-search" type="search" placeholder="Investor name">
+      <ul id="investor-list"></ul>
+       <h2>Transaction history</h2>
+       <ul id="transaction-list"></ul>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
