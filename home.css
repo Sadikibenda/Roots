@@ -74,10 +74,4 @@ footer a[href="auto-parts.html"] {
   color: #a8dcff;
 }
 
-a.sign-in-link,
-a.sign-in-link:hover,
-a.sign-in-link:visited {
-  color: #1657a3;
-  font-weight: 600;
-  text-decoration: none;
-}
+
