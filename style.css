@@ -71,3 +71,11 @@ button {border:0;border-radius:5px;padding:.7rem 1rem;background:#1b5140;color:w
   gap: 0.75rem;
   margin-top: 0.75rem;
 }
+
+a.sign-in-link,
+a.sign-in-link:hover,
+a.sign-in-link:visited {
+  color: #eff1f3;
+  font-weight: 600;
+  text-decoration: none;
+}

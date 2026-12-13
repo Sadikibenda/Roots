@@ -31,8 +31,82 @@ function showInvestorList() {
     const balance = document.createElement("strong");
 
     balance.textContent = dollars.format(investor.total_cents / 100);
-    row.append(investor.investor_name, balance);
-    list.append(row);
+    const profile = document.createElement("details");
+const name = document.createElement("summary");
+const body = document.createElement("div");
+
+name.textContent = investor.investor_name;
+profile.append(name, body);
+row.append(profile, balance);
+list.append(row);
+
+let loading = false;
+let loaded = false;
+
+profile.addEventListener("toggle", async () => {
+  if (!profile.open || loading || loaded) return;
+
+  loading = true;
+  body.textContent = "Loading profile…";
+
+  try {
+    const { data, error } = await db
+      .rpc("roots_admin_investor_profile", {
+        p_investor_id: investor.investor_id
+      })
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error("This investor profile could not be found.");
+    if (!row.isConnected) return;
+
+    body.replaceChildren();
+
+    const fields = [
+      ["Email", data.email],
+      ["Phone", data.phone],
+      ["Country of residence", data.country_of_residence],
+      ["Application status", data.investor_status]
+    ];
+
+    for (const [label, value] of fields) {
+      const line = document.createElement("p");
+      line.textContent = `${label}: ${value || "Not provided"}`;
+      body.append(line);
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Contribution history";
+    body.append(heading);
+
+    const history = transactions.filter(
+      transaction => transaction.investor_id === investor.investor_id
+    );
+
+    if (history.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No contributions recorded yet.";
+      body.append(empty);
+    } else {
+      const entries = document.createElement("ul");
+
+      for (const transaction of history) {
+        const entry = document.createElement("li");
+        const amount = dollars.format(transaction.amount_cents / 100);
+        entry.textContent = `${transaction.posted_on} · ${amount}`;
+        entries.append(entry);
+      }
+
+      body.append(entries);
+    }
+
+    loaded = true;
+  } catch (error) {
+    body.textContent = `${error.message} Close and reopen the profile to retry.`;
+  } finally {
+    loading = false;
+  }
+});
   }
 
   if (matches.length === 0) {

@@ -50,3 +50,34 @@ footer {padding-block:1.25rem}
   background: var(--paper);
   color: var(--forest);
 }
+
+.hero h1 {
+  font-family: "Spectral", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+a.journey-link,
+footer a[href="apartments.html"],
+footer a[href="auto-parts.html"] {
+  color: #1657a3;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The journey pages have a dark green footer. */
+footer a[href="apartments.html"],
+footer a[href="auto-parts.html"] {
+  color: #a8dcff;
+}
+
+a.sign-in-link,
+a.sign-in-link:hover,
+a.sign-in-link:visited {
+  color: #1657a3;
+  font-weight: 600;
+  text-decoration: none;
+}
