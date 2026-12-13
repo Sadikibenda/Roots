@@ -64,3 +64,10 @@ button {border:0;border-radius:5px;padding:.7rem 1rem;background:#1b5140;color:w
 #admin-link:focus-visible {
   background: #315447;
 }
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}

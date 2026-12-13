@@ -38,3 +38,15 @@ footer {padding-block:1.25rem}
   .tagline {max-width:22ch;line-height:1.25}
   .portal {font-size:.85rem;padding:.6rem .8rem}
 }
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.home-actions .join-link {
+  background: var(--paper);
+  color: var(--forest);
+}

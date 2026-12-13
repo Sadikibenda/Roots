@@ -61,6 +61,23 @@ async function start() {
 
   // Load the investor's statement
   async function loadDashboard(user) {
+        if (user.app_metadata?.investor_status !== "approved") {
+      el("login").hidden = true;
+      el("account").hidden = false;
+      el("logout").hidden = false;
+      el("admin-link").hidden = true;
+      el("identity").textContent = user.user_metadata?.full_name || user.email;
+
+      el("account").querySelector(".cards").hidden = true;
+      el("account").querySelector("h2").hidden = true;
+      el("ledger").replaceChildren();
+      el("simulation").hidden = true;
+      el("status").textContent =
+      user.app_metadata?.investor_status === "declined"
+        ? "Your application was declined."
+        : "Pending admin approval.";
+      return;
+    }
     el("status").textContent = "Loading statement...";
 
     const { data, error } = await db

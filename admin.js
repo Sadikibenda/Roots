@@ -42,16 +42,99 @@ function showInvestorList() {
   }
 }
 
+function showPendingApplications(applications) {
+  const list = document.getElementById("pending-applications");
+  list.replaceChildren();
+
+  if (applications.length === 0) {
+    const row = document.createElement("li");
+    row.textContent = "No applications waiting for review.";
+    list.append(row);
+    return;
+  }
+
+  for (const application of applications) {
+    const row = document.createElement("li");
+    const details = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = application.applicant_name;
+    details.append(name);
+
+    const fields = [
+      ["Email", application.email],
+      ["Phone", application.phone],
+      ["Country of residence", application.country_of_residence],
+      ["Applied", new Date(application.applied_at).toLocaleDateString()]
+    ];
+
+    for (const [label, value] of fields) {
+      const line = document.createElement("div");
+      line.textContent = `${label}: ${value || "Not provided"}`;
+      details.append(line);
+    }
+
+   const actions = document.createElement("div");
+actions.className = "review-actions";
+
+const feedback = document.createElement("p");
+feedback.setAttribute("role", "status");
+
+for (const [label, decision] of [
+  ["Approve", "approved"],
+  ["Decline", "declined"]
+]) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+
+  button.addEventListener("click", async () => {
+    const confirmed = window.confirm(
+      `${label} the application for ${application.applicant_name}?`
+    );
+    if (!confirmed) return;
+
+    const buttons = actions.querySelectorAll("button");
+    buttons.forEach(item => { item.disabled = true; });
+    feedback.textContent = "Saving decision…";
+
+    try {
+      const { error } = await db.rpc("roots_admin_review_application", {
+        p_applicant_id: application.applicant_id,
+        p_decision: decision
+      });
+
+      if (error) throw error;
+
+      await loadAdminData(currentRequest);
+    } catch (error) {
+      feedback.textContent = `${error.message} Refresh to check the current status.`;
+      buttons.forEach(item => { item.disabled = false; });
+    }
+  });
+
+  actions.append(button);
+}
+
+details.append(actions, feedback);
+row.append(details);
+list.append(row);
+  }
+}
+
 async function loadAdminData(request) {
   try {
-    const [investorResult, transactionResult] = await Promise.all([
+    const [investorResult, transactionResult, applicationResult] = await Promise.all([
   db.rpc("roots_admin_investors"),
-  db.rpc("roots_admin_transactions")
+  db.rpc("roots_admin_transactions"),
+  db.rpc("roots_admin_pending_applications")
 ]);
 
 if (request !== currentRequest) return;
 if (investorResult.error) throw investorResult.error;
 if (transactionResult.error) throw transactionResult.error;
+if (applicationResult.error) throw applicationResult.error;
+
+showPendingApplications(applicationResult.data);
 
 investors = investorResult.data;
 transactions = transactionResult.data;
@@ -134,6 +217,7 @@ db.auth.onAuthStateChange((event, session) => {
   investors = [];
   transactions = [];
   transactionList.replaceChildren();
+  document.getElementById("pending-applications").replaceChildren();
   list.replaceChildren();
 
   if (!session) {
