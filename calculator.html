@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contribution calculator | Roots</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #faf8f0; color: #193e33; font: 1rem/1.55 system-ui, sans-serif; }
+header { background: #193e33; color: #fffaf0; padding: 1rem 6vw; }
+header a { font: bold 2rem Georgia, serif; color: inherit; text-decoration: none; }
+header p { margin: 0; font-style: italic; }
+main { max-width: 55rem; margin: auto; padding: 2rem 5vw 4rem; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.15; }
+h1 { font-size: clamp(2.4rem, 6vw, 4rem); margin-bottom: .3em; }
+.controls, .results { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1rem; }
+.controls { background: white; border: 1px solid #d5ddd1; padding: 1.25rem; border-radius: .8rem; margin: 1.6rem 0; }
+label { font-weight: 600; }
+input { display: block; width: 100%; margin-top: .45rem; padding: .7rem; border: 1px solid #83998c; border-radius: .35rem; color: inherit; font: inherit; }
+article { background: #eaf0e4; padding: 1rem; border-radius: .7rem; }
+article h3 { margin: 0; font-size: 1rem; }
+article strong { display: block; font-size: 1.65rem; overflow-wrap: anywhere; }
+article p { margin-bottom: 0; }
+#message { color: #873821; }
+</style>
+</head>
+<body>
+<header><a href="index.html">Roots</a><p>Invest back home. Create opportunity.</p></header>
+<main>
+<h1>Contribution calculator</h1>
+<p>Choose a starting balance and a Friday contribution to see how your deposits and estimated payouts add up.</p>
+<div class="controls">
+<label>Starting balance ($)<input id="start" type="number" min="0" step=".01" value="1000" required></label>
+<label>Each Friday ($)<input id="weekly" type="number" min="0" step=".01" value="50" required></label>
+<label>Monthly return (%)<input id="rate" type="number" min="0" step=".01" value="2" required></label>
+</div>
+<p id="message" role="status"></p>
+<section aria-labelledby="projection"><h2 id="projection">Your projection</h2>
+<p>The projection starts today. Each Friday adds your chosen contribution, including today if it’s Friday. The calculator estimates each month’s payout from the balance on the first day of that month. Payouts are kept separately.</p>
+<div id="results" class="results" aria-live="polite"></div>
+</section>
+<p><small>Illustrative amounts in USD. Actual returns may differ.</small></p>
+</main>
+<script>
+const inputs = ['start', 'weekly', 'rate'].map(id => document.getElementById(id));
+const results = document.getElementById('results');
+const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
+const dollars = cents => money.format(cents / 100);
+
+function project(start, weekly, rate, today = new Date()) {
+  let balance = start;
+  let payouts = 0;
+  const cards = [];
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const day = today.getDate();
+  const firstOfNextMonth = new Date(year, month + 1, 1);
+  const nextMonthName = firstOfNextMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const oneYear = new Date(year + 1, month, day);
+  const fiveYears = new Date(year + 5, month, day);
+  const date = new Date(year, month, day);
+
+  while (date < fiveYears) {
+    if (date.getDate() === 1) payouts += Math.round(balance * rate / 10000);
+    if (date.getDay() === 5) balance += weekly;
+    if (!Number.isSafeInteger(balance + payouts)) return [];
+    date.setDate(date.getDate() + 1);
+    if (+date === +firstOfNextMonth) {
+      cards.push([nextMonthName + ' opening balance', balance,
+        dollars(Math.round(balance * rate / 10000)) + ' estimated ' + nextMonthName + ' payout']);
+    }
+    if (+date === +oneYear || +date === +fiveYears) {
+      cards.push([+date === +oneYear ? 'After 1 year' : 'After 5 years', balance + payouts,
+        dollars(balance) + ' contributed + ' + dollars(payouts) + ' in payouts']);
+    }
+  }
+  return cards;
+}
+
+function update() {
+  results.replaceChildren();
+  const message = document.getElementById('message');
+  if (inputs.some(input => !input.validity.valid)) {
+    message.textContent = 'Enter zero or a positive number with up to two decimal places in each field.';
+    return;
+  }
+  const cards = project(...inputs.map(input => Math.round(input.valueAsNumber * 100)));
+  message.textContent = cards.length ? '' : 'Please use smaller values for this projection.';
+  for (const [title, amount, detail] of cards) {
+    const card = document.createElement('article');
+    const heading = document.createElement('h3');
+    const total = document.createElement('strong');
+    const description = document.createElement('p');
+    heading.textContent = title;
+    total.textContent = dollars(amount);
+    description.textContent = detail;
+    card.append(heading, total, description);
+    results.append(card);
+  }
+}
+inputs.forEach(input => input.addEventListener('input', update));
+update();
+</script>
+</body>
+</html>

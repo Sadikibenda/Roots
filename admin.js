@@ -1,7 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const { url, publishableKey } = window.portalConfig;
-const db = createClient(url, publishableKey);
+const db = createClient(url, publishableKey,  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      storage: window.sessionStorage
+    }
+  });
 
 const status = document.getElementById("admin-status");
 const content = document.getElementById("admin-content");

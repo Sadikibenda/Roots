@@ -55,7 +55,8 @@ async function start() {
    const db = createClient(url, publishableKey, {
     auth: {
       persistSession: true,
-      autoRefreshToken: true
+      autoRefreshToken: true,
+      storage: window.sessionStorage
     }
   });
 
