@@ -9,6 +9,12 @@ const db = createClient(url, publishableKey,  {
     }
   });
 
+  const { enableIdleSignOut } = await import("./idle-signout.js");
+
+if (!(await enableIdleSignOut(db))) {
+  throw new Error("Session expired. Returning to sign-in.");
+}
+
 const status = document.getElementById("admin-status");
 const content = document.getElementById("admin-content");
 const search = document.getElementById("investor-search");

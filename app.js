@@ -60,6 +60,8 @@ async function start() {
     }
   });
 
+  const { enableIdleSignOut } = await import("./idle-signout.js");
+   if (!(await enableIdleSignOut(db))) return;
   // Load the investor's statement
   async function loadDashboard(user) {
         if (user.app_metadata?.investor_status !== "approved") {
