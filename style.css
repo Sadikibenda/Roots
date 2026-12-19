@@ -79,3 +79,13 @@ a.sign-in-link:visited {
   font-weight: 600;
   text-decoration: none;
 }
+
+#sign-in-error {
+  color: #a12622;
+  font-weight: 600;
+  margin: 0;
+}
+
+#sign-in-error:not(:empty) {
+  margin-top: 0.75rem;
+}

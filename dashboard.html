@@ -15,13 +15,41 @@
 <main>
 <p class="tag">Test workspace · simulated USD</p>
 <h1>Investor statement</h1>
-<section id="login" hidden><form id="auth"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form></section>
-<section id="account" hidden><div class="bar"><strong id="identity"></strong><button id="logout" hidden>Sign out</button></div>
-<div class="cards"><article>Cleared contributions<strong id="balance"></strong></article><article>January opening balance × 2%<strong id="owed"></strong></article></div>
-<h2>December 2026 activity</h2><ul id="ledger"></ul></section>
-<section id="simulation"><h2>Try a Friday contribution</h2>
-<p>Preview a starting contribution of $1,000 and four Fridays at your chosen amount.</p>
-<label>Amount each Friday (USD)<input type="number" id="weekly" min="0" max="1000000" step="0.01" value="50"></label><p id="estimate" aria-live="polite">January opening balance $1,200.00 · January amount owed $24.00</p><div id="outlook" aria-live="polite"><p><strong>After 1 year</strong><br><span id="term12">$4,126.00 total · $3,600.00 contributed + $526.00 in payouts</span></p><p><strong>After 5 years</strong><br><span id="term60">$22,946.00 total · $14,050.00 contributed + $8,896.00 in payouts</span></p><small>From December 1, 2026. Assumes every Friday contribution clears and the 2% monthly payout on the opening balance is paid in cash.</small></div></section>
+<section id="login" hidden>
+    <form id="auth">
+        <label>Email<input id="email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button>Sign in</button>
+        <p id="sign-in-error" role="alert"></p>
+    </form>
+</section>
+<section id="account" hidden>
+    <div class="bar"><strong id="identity"></strong>
+        <button id="logout" hidden>Sign out</button>
+    </div>
+    <div class="cards">
+     <article><span id="balance-label">Cleared contributions</span><strong id="balance"></strong></article>
+     <article><span id="owed-label">January opening balance × 2%</span><strong id="owed"></strong></article>
+    </div>
+    <div id="month-picker" hidden>
+    <label for="statement-month">Statement month</label>
+    <select id="statement-month"></select>
+    </div>
+
+    <h2 id="activity-heading">Monthly activity</h2>
+    <ul id="ledger"></ul>
+</section>
+<section id="simulation">
+    <h2>Try a Friday contribution</h2>
+    <p>Preview a starting contribution of $1,000 and four Fridays at your chosen amount.</p>
+    <label>Amount each Friday (USD)<input type="number" id="weekly" min="0" max="1000000" step="0.01" value="50"></label>
+    <p id="estimate" aria-live="polite">January opening balance $1,200.00 · January amount owed $24.00</p>
+    <div id="outlook" aria-live="polite">
+        <p><strong>After 1 year</strong><br><span id="term12">$4,126.00 total · $3,600.00 contributed + $526.00 in payouts</span></p>
+        <p><strong>After 5 years</strong><br><span id="term60">$22,946.00 total · $14,050.00 contributed + $8,896.00 in payouts</span></p>
+        <small>From December 1, 2026. Assumes every Friday contribution clears and the 2% monthly payout on the opening balance is paid in cash.</small>
+    </div>
+</section>
 <p id="status" role="status"></p></main>
 <script src="config.js"></script><script src="app.js"></script>
 </html>

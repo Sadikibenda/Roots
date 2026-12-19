@@ -4,18 +4,72 @@ const monthlyCents = balance => Math.round(balance * 2 / 100);
 const dates = ["2026-12-01","2026-12-04","2026-12-11","2026-12-18","2026-12-25"];
 
 function statement(name, rows) {
+  const latestMonth = "2026-12";
+  const picker = el("statement-month");
+  const monthFormat = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  });
+
+  function monthDate(month, offset = 0) {
+    const [year, number] = month.split("-").map(Number);
+    return new Date(Date.UTC(year, number - 1 + offset, 1));
+  }
+
+  function sumCents(entries) {
+    return entries.reduce((total, row) => total + row.cents, 0);
+  }
+
+  const sortedRows = [...rows].sort((a, b) =>
+    a.posted_on.localeCompare(b.posted_on)
+  );
+  const firstMonth = sortedRows[0]?.posted_on.slice(0, 7) || latestMonth;
+
+  picker.replaceChildren();
+  for (let month = latestMonth; month >= firstMonth; ) {
+    picker.add(new Option(monthFormat.format(monthDate(month)), month));
+    month = monthDate(month, -1).toISOString().slice(0, 7);
+  }
+
+  function showMonth() {
+    const month = picker.value;
+    const monthLabel = monthFormat.format(monthDate(month));
+    const nextMonthLabel = monthFormat.format(monthDate(month, 1));
+    const monthRows = sortedRows.filter(row => row.posted_on.startsWith(month));
+    const opening = sumCents(sortedRows.filter(row => row.posted_on < `${month}-01`));
+    const deposits = sumCents(monthRows);
+    const closing = opening + deposits;
+
+    el("balance-label").textContent = `Contributed balance through ${monthLabel}`;
+    el("balance").textContent = usd(closing);
+    el("owed-label").textContent = `${nextMonthLabel} estimated payout at 2%`;
+    el("owed").textContent = usd(monthlyCents(closing));
+    el("activity-heading").textContent =
+      `${monthLabel} activity · ${usd(deposits)} contributed`;
+
+    const items = monthRows.map(row => {
+      const item = document.createElement("li");
+      const amount = document.createElement("strong");
+      amount.textContent = usd(row.cents);
+      item.append(row.posted_on, amount);
+      return item;
+    });
+
+    if (items.length === 0) {
+      const item = document.createElement("li");
+      item.textContent = "No contributions recorded this month.";
+      items.push(item);
+    }
+
+    el("ledger").replaceChildren(...items);
+  }
+
   el("identity").textContent = name;
-  const balance = rows.reduce((sum, row) => sum + row.cents, 0);
-  el("balance").textContent = usd(balance);
-  el("owed").textContent = usd(monthlyCents(balance));
-  el("ledger").replaceChildren(...rows.map(row => {
-    const item = document.createElement("li");
-    const amount = document.createElement("strong");
-    amount.textContent = usd(row.cents);
-    item.append(row.posted_on, amount);
-    return item;
-  }));
+  el("month-picker").hidden = false;
   el("account").hidden = false;
+  picker.onchange = showMonth;
+  showMonth();
 }
 
 function preview() {
@@ -69,6 +123,7 @@ async function start() {
       el("account").hidden = false;
       el("logout").hidden = false;
       el("admin-link").hidden = true;
+      el("month-picker").hidden = true;  
       el("identity").textContent = user.user_metadata?.full_name || user.email;
 
       el("account").querySelector(".cards").hidden = true;
@@ -87,7 +142,6 @@ async function start() {
       .from("sample_contributions")
       .select("posted_on, cents")
       .eq("investor_id", user.id)
-      .gte("posted_on", "2026-12-01")
       .lt("posted_on", "2027-01-01")
       .order("posted_on");
 
@@ -114,13 +168,22 @@ async function start() {
     button.disabled = true;
 
     try {
-      const { data, error } =
-        await db.auth.signInWithPassword({
-          email: el("email").value.trim(),
-          password: el("password").value
-        });
+      el("sign-in-error").textContent = "";
 
-      if (error) throw error;
+      const { data, error } = await db.auth.signInWithPassword({
+        email: el("email").value.trim(),
+        password: el("password").value
+      });
+
+        if (error?.code === "invalid_credentials") {
+          el("status").textContent = "";
+          el("sign-in-error").textContent = "Incorrect email or password. Please try again.";
+          el("password").value = "";
+          el("password").focus();
+          return;
+        }
+
+        if (error) throw error;
 
       el("password").value = "";
 
